@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arthur + Rascal: Episode 2 — 10 Interactive Comic Games</title>
+<style>
+  :root {
+    --primary: #ea580c;
+    --secondary: #7c3aed;
+    --accent: #0284c7;
+    --success: #10b981;
+    --danger: #ef4444;
+    --text: #1e293b;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    margin: 0; padding: 0;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(249, 115, 22, 0.78) 0%, transparent 46%),
+      radial-gradient(circle at 88% 22%, rgba(139, 92, 246, 0.78) 0%, transparent 48%),
+      radial-gradient(circle at 20% 85%, rgba(14, 165, 233, 0.72) 0%, transparent 50%),
+      radial-gradient(circle at 85% 85%, rgba(236, 72, 153, 0.72) 0%, transparent 50%),
+      linear-gradient(135deg, #f97316 0%, #8b5cf6 45%, #0284c7 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+  .bg-decor {
+    position: fixed;
+    font-size: 3.1rem;
+    opacity: 0.3;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.22));
+    animation: floatSlow 7s ease-in-out infinite;
+  }
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-16px) rotate(12deg); }
+  }
+
+  header {
+    background: linear-gradient(90deg, #c2410c, #6d28d9, #0369a1);
+    color: white;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo-area h1 { margin: 0; font-size: 1.45rem; letter-spacing: 0.4px; }
+  .logo-area p { margin: 3px 0 0; font-size: 0.85rem; opacity: 0.95; }
+  .stats-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .badge {
+    background: rgba(255,255,255,0.22);
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.95rem;
+    backdrop-filter: blur(4px);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-music {
+    background: #fde047; color: #1e293b; border: none;
+    padding: 8px 15px; border-radius: 20px; font-weight: bold;
+    cursor: pointer; transition: transform 0.15s;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+  }
+  .btn-music:hover { transform: scale(1.06); }
+
+  nav {
+    display: flex; justify-content: center; gap: 10px;
+    padding: 14px; flex-wrap: wrap;
+    background: rgba(255,255,255,0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 3px solid #fdba74;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+    position: relative;
+    z-index: 10;
+  }
+  .tab-btn {
+    padding: 10px 16px; border: 2px solid #fdba74; border-radius: 14px;
+    font-size: 0.95rem; font-weight: bold; cursor: pointer;
+    background: white; color: #c2410c;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { transform: translateY(-2px); border-color: var(--secondary); }
+  .tab-btn.active {
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    color: white; border-color: transparent; transform: translateY(-2px);
+  }
+
+  .container { max-width: 1060px; margin: 24px auto; padding: 0 16px 64px; position: relative; z-index: 5; }
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* COMIC READER & VOICE ACTING */
+  .comic-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+  }
+  .panel-card {
+    background: #ffffff; border: 4px solid #1e293b; border-radius: 16px;
+    padding: 16px; box-shadow: 6px 6px 0px #1e293b;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .panel-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+  .panel-num {
+    background: #10b981; color: white; font-weight: bold;
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid #1e293b;
+  }
+  .speech-bubble {
+    background: #fef9c3; border: 2px solid #1e293b; border-radius: 16px;
+    padding: 10px 14px; margin: 6px 0; position: relative;
+  }
+  .speaker-tag {
+    font-size: 0.78rem; font-weight: bold; color: #6d28d9; text-transform: uppercase;
+  }
+  .en-line { font-size: 1.05rem; font-weight: bold; color: #0f172a; margin: 2px 0; }
+  .ru-line { font-size: 0.88rem; color: #475569; font-style: italic; }
+
+  /* GAMES GRID */
+  .games-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .game-card {
+    background: rgba(255,255,255,0.97); border-radius: 18px; padding: 18px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.18);
+    border: 3px solid #fdba74;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .game-card:hover { transform: translateY(-5px); border-color: #fde047; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.25); }
+  .game-card.completed { border-color: var(--success); background: #ecfdf5; }
+  .game-num {
+    display: inline-block; background: #ffedd5; color: #c2410c;
+    font-weight: bold; padding: 4px 10px; border-radius: 10px; font-size: 0.82rem;
+    margin-bottom: 8px; width: fit-content;
+  }
+  .game-card.completed .game-num { background: #a7f3d0; color: #065f46; }
+  .game-title { font-size: 1.05rem; font-weight: bold; margin: 4px 0; color: #0f172a; }
+  .game-desc { font-size: 0.85rem; color: #475569; margin-bottom: 12px; }
+  .game-stars { font-weight: bold; color: #d97706; font-size: 0.9rem; }
+
+  .play-area {
+    background: rgba(255,255,255,0.98); border-radius: 22px; padding: 24px;
+    box-shadow: 0 12px 34px rgba(0,0,0,0.22);
+    border: 3px solid #fdba74;
+  }
+  .play-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid #fed7aa; padding-bottom: 14px; margin-bottom: 20px;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .btn-back {
+    background: #fff7ed; border: 2px solid #fdba74; padding: 8px 16px; border-radius: 12px;
+    font-weight: bold; cursor: pointer; color: #c2410c;
+  }
+  .btn-back:hover { background: #ffedd5; }
+
+  .q-box {
+    background: #f8fafc; border-radius: 14px; padding: 16px;
+    margin-bottom: 16px; border-left: 5px solid var(--primary);
+  }
+  .q-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; }
+  .options-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .opt-btn {
+    padding: 10px 16px; border: 2px solid #cbd5e1; border-radius: 12px;
+    background: white; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .opt-btn:hover { border-color: var(--primary); background: #fff7ed; }
+  .opt-btn.correct { background: #d1fae5; border-color: var(--success); color: #065f46; }
+  .opt-btn.wrong { background: #fee2e2; border-color: var(--danger); color: #991b1b; }
+
+  .word-bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .word-chip {
+    background: #ffedd5; color: #9a3412; padding: 8px 14px;
+    border-radius: 12px; font-weight: bold; cursor: pointer;
+    border: 2px solid #fb923c; user-select: none;
+  }
+  .word-chip.used { opacity: 0.4; pointer-events: none; }
+  .sentence-slot {
+    min-height: 48px; background: white; border: 2px dashed #f97316;
+    border-radius: 12px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px;
+    align-items: center; margin-bottom: 10px;
+  }
+
+  .btn-action {
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    color: white; border: none; padding: 12px 24px; border-radius: 14px;
+    font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px;
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3);
+  }
+  .btn-action:hover { opacity: 0.93; transform: translateY(-1px); }
+
+  .cheat-card {
+    background: rgba(255,255,255,0.97); border-radius: 18px; padding: 22px;
+    margin-bottom: 18px; box-shadow: 0 8px 22px rgba(0,0,0,0.16);
+    border: 2px solid #fdba74;
+  }
+  .cheat-card h3 { margin-top: 0; color: var(--primary); }
+  table.vocab-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  table.vocab-table th, table.vocab-table td {
+    border: 1px solid #fdba74; padding: 10px; text-align: left;
+  }
+  table.vocab-table th { background: #ffedd5; color: #9a3412; }
+  .speak-btn {
+    background: #fde047; border: 1px solid #ca8a04; border-radius: 10px;
+    padding: 5px 10px; cursor: pointer; font-size: 0.88rem; font-weight: 600;
+  }
+  .speak-btn:hover { background: #facc15; }
+
+  /* COMIC MAKER WORKSHOP */
+  .maker-preview {
+    background: #fef08a; border: 4px solid #1e293b; border-radius: 18px;
+    padding: 20px; text-align: center; box-shadow: 6px 6px 0px #1e293b;
+    max-width: 520px; margin: 16px auto;
+  }
+  .maker-bubble {
+    background: white; border: 3px solid #1e293b; border-radius: 20px;
+    padding: 14px 18px; font-size: 1.2rem; font-weight: bold;
+    margin-bottom: 12px; display: inline-block; min-width: 240px;
+  }
+  .maker-controls {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px;
+  }
+  .maker-controls input, .maker-controls select {
+    padding: 10px 14px; border: 2px solid #fdba74; border-radius: 12px;
+    font-size: 1rem;
+  }
+
+  .chest-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+    gap: 16px; margin-top: 16px;
+  }
+  .gift-box {
+    background: white; border-radius: 18px; padding: 20px; text-align: center;
+    border: 3px solid #cbd5e1; transition: all 0.2s;
+  }
+  .gift-box.unlocked { border-color: #f59e0b; background: #fef3c7; box-shadow: 0 6px 16px rgba(245, 158, 11, 0.25); }
+  .gift-emoji { font-size: 3.2rem; margin-bottom: 8px; }
+
+  .cert-wrapper {
+    background: linear-gradient(135deg, #ffffff 0%, #fef3c7 50%, #ffedd5 100%);
+    border: 12px double #ea580c; border-radius: 22px;
+    padding: 36px 24px; text-align: center; max-width: 760px; margin: 0 auto;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+  }
+  .cert-title { font-size: 2.1rem; color: #c2410c; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 2px; }
+  .cert-input {
+    font-size: 1.4rem; text-align: center; border: none; border-bottom: 3px solid #ea580c;
+    background: transparent; padding: 6px 12px; font-weight: bold; color: #1e293b;
+    width: 82%; max-width: 420px; margin: 14px 0;
+  }
+  @media print {
+    header, nav, .no-print, .bg-decor { display: none !important; }
+    body { background: white; }
+    .cert-wrapper { box-shadow: none; border: 10px double #ea580c; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-decor" style="top:14%; left:4%;">🐶</div>
+<div class="bg-decor" style="top:28%; right:5%; animation-delay:1.5s;">🐱</div>
+<div class="bg-decor" style="top:65%; left:6%; animation-delay:3s;">⚽</div>
+<div class="bg-decor" style="top:75%; right:7%; animation-delay:4.5s;">🛁</div>
+<div class="bg-decor" style="top:45%; left:48%; animation-delay:2s;">💦</div>
+<div class="bg-decor" style="top:18%; left:42%; animation-delay:3.8s;">💬</div>
+
+<header>
+  <div class="logo-area">
+    <h1>🐶🐱 Spotlight 3: Arthur + Rascal (Episode 2)</h1>
+    <p>10 интерактивных игр • Интерактивный комикс • Озвучка по ролям</p>
+  </div>
+  <div class="stats-bar">
+    <div class="badge">⭐ Звёзды: <span id="starCount">0</span> / 300</div>
+    <div class="badge">🏆 Игр: <span id="completedCount">0</span> / 10</div>
+    <button class="btn-music" id="musicBtn" onclick="toggleMusic()">🎵 Музыка: ВЫКЛ</button>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="switchTab('games', this)">🎮 10 Игр по комиксу</button>
+  <button class="tab-btn" onclick="switchTab('comic', this)">💬 Комикс и Озвучка</button>
+  <button class="tab-btn" onclick="switchTab('maker', this)">🎨 Создай свой кадр</button>
+  <button class="tab-btn" onclick="switchTab('cheatsheet', this)">📖 Шпаргалка (RU/EN)</button>
+  <button class="tab-btn" onclick="switchTab('gifts', this)">🎁 Сундук с подарками</button>
+  <button class="tab-btn" onclick="switchTab('certificate', this)">📜 Сертификат</button>
+</nav>
+
+<div class="container">
+
+  <!-- SECTION: 10 GAMES -->
+  <div id="sec-games" class="section active">
+    <div id="gamesMenu">
+      <div class="games-grid" id="gamesGrid"></div>
+    </div>
+    <div id="gameStage" style="display:none;">
+      <div class="play-area">
+        <div class="play-header">
+          <button class="btn-back" onclick="closeGame()">⬅ Назад к списку игр</button>
+          <h2 id="stageTitle" style="margin:0; font-size:1.3rem;">Игра</h2>
+          <div class="badge" style="background:#fef3c7; color:#b45309;">Награда: +30 ⭐</div>
+        </div>
+        <div id="stageContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: INTERACTIVE COMIC & ROLEPLAY -->
+  <div id="sec-comic" class="section">
+    <div class="cheat-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0;">💬 Интерактивный разбор комикса «Arthur + Rascal: Episode 2»</h3>
+          <p style="margin:4px 0 0;">Нажимай на реплики персонажей или слушай весь комикс целиком с переводом!</p>
+        </div>
+        <button class="btn-action" style="margin:0;" onclick="playFullComic()">🔊 Озвучить весь комикс</button>
+      </div>
+      <div class="comic-grid" id="comicPanels"></div>
+    </div>
+  </div>
+
+  <!-- SECTION: COMIC MAKER BONUS -->
+  <div id="sec-maker" class="section">
+    <div class="cheat-card">
+      <h3>🎨 Мастерская комиксов: Придумай свой кадр с Артуром, Раскалом и Трикси!</h3>
+      <p>Выбери персонажа, сценку и впиши английскую фразу в облачко — а потом озвучь свой мини-комикс!</p>
+      <div class="maker-controls">
+        <select id="makerChar" onchange="updateMaker()">
+          <option value="🐶 Arthur (Артур)">🐶 Arthur (Артур)</option>
+          <option value="🐕 Rascal (Раскал)">🐕 Rascal (Раскал)</option>
+          <option value="🐱 Tricksy (Трикси)">🐱 Tricksy (Трикси)</option>
+          <option value="👩 Mum (Хозяйка)">👩 Mum (Хозяйка)</option>
+        </select>
+        <select id="makerScene" onchange="updateMaker()">
+          <option value="⚽ Ловит мяч в саду">⚽ Ловит мяч в саду</option>
+          <option value="💦 Упал в лужу с водой">💦 Упал в лужу с водой</option>
+          <option value="🛁 Пора принимать ванну!">🛁 Пора принимать ванну!</option>
+          <option value="😂 Хихикает на заборе">😂 Хихикает на заборе</option>
+        </select>
+        <input type="text" id="makerText" value="Catch the ball, Rascal!" oninput="updateMaker()" placeholder="Напиши фразу на английском...">
+      </div>
+      <div class="maker-preview">
+        <div class="maker-bubble" id="previewBubble">Catch the ball, Rascal!</div>
+        <div style="font-size:2.4rem; margin:8px 0;" id="previewChar">🐶 Arthur (Артур)</div>
+        <div style="font-weight:bold; color:#78350f;" id="previewScene">⚽ Ловит мяч в саду</div>
+        <button class="btn-action" onclick="speak(document.getElementById('makerText').value)">🔊 Озвучить мой кадр!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: CHEATSHEET -->
+  <div id="sec-cheatsheet" class="section">
+    <div class="cheat-card">
+      <h3>📖 Шпаргалка по комиксу «Arthur + Rascal: Episode 2» (с озвучкой)</h3>
+      <p>Все слова и выражения со страницы 58 (Module 3) с транскрипцией и переводом:</p>
+      <table class="vocab-table">
+        <tr><th>Английская фраза / слово</th><th>Транскрипция / Чтение</th><th>Перевод на русский</th><th>Озвучка</th></tr>
+        <tr><td><b>Catch the ball!</b></td><td>[kætʃ ðə bɔːl] кэтч зэ бол</td><td>Лови мяч!</td><td><button class="speak-btn" onclick="speak('Catch the ball!')">🔊 Слушать</button></td></tr>
+        <tr><td><b>Oh, oh!!</b></td><td>[əʊ əʊ] оу, оу!</td><td>Ой-ой!!</td><td><button class="speak-btn" onclick="speak('Oh, oh!')">🔊 Слушать</button></td></tr>
+        <tr><td><b>Whose ball is this?</b></td><td>[huːz bɔːl ɪz ðɪs] хуз бол из зис</td><td>Чей это мяч?</td><td><button class="speak-btn" onclick="speak('Whose ball is this?')">🔊 Слушать</button></td></tr>
+        <tr><td><b>Aha!</b></td><td>[ɑːˈhɑː] аха!</td><td>Ага!</td><td><button class="speak-btn" onclick="speak('Aha!')">🔊 Слушать</button></td></tr>
+        <tr><td><b>Here's your ball, boys!</b></td><td>[hɪəz jɔː bɔːl bɔɪz] хиэз ё бол бойз</td><td>Вот ваш мяч, мальчики!</td><td><button class="speak-btn" onclick="speak('Here is your ball, boys!')">🔊 Слушать</button></td></tr>
+        <tr><td><b>Oh, no!</b></td><td>[əʊ nəʊ] оу, ноу!</td><td>О, нет!</td><td><button class="speak-btn" onclick="speak('Oh, no!')">🔊 Слушать</button></td></tr>
+        <tr><td><b>Play with this ball, Tricksy!</b></td><td>[pleɪ wɪð ðɪs bɔːl] плей уиз зис бол</td><td>Поиграй с этим мячом, Трикси!</td><td><button class="speak-btn" onclick="speak('Play with this ball, Tricksy!')">🔊 Слушать</button></td></tr>
+        <tr><td><b>Help!</b></td><td>[help] хелп!</td><td>Помогите! / На помощь!</td><td><button class="speak-btn" onclick="speak('Help!')">🔊 Слушать</button></td></tr>
+        <tr><td><b>Hee, hee!</b></td><td>[hiː hiː] хи-хи!</td><td>Хи-хи!</td><td><button class="speak-btn" onclick="speak('Hee, hee!')">🔊 Слушать</button></td></tr>
+        <tr><td><b>Come on, boys, bath time!</b></td><td>[kʌm ɒn bɔɪz bɑːθ taɪm] кам он бойз баф тайм</td><td>Пойдёмте, мальчики, время купаться!</td><td><button class="speak-btn" onclick="speak('Come on, boys, bath time!')">🔊 Слушать</button></td></tr>
+      </table>
+    </div>
+
+    <div class="cheat-card">
+      <h3>🎭 Герои комикса и сюжет по кадрам</h3>
+      <ul>
+        <li><b>Arthur (Артур):</b> большой добрый пёс, который играет в саду со своим младшим другом.</li>
+        <li><b>Rascal (Раскал):</b> маленький озорной щенок, который любит бегать за мячом, но не любит купаться.</li>
+        <li><b>Tricksy (Трикси):</b> хитрый рыжий кот, который сидит на заборе и подшучивает над собаками.</li>
+        <li><b>Сюжет (Кадры 1–6):</b> Артур бросает мяч Раскалу, но мяч перелетает через забор к коту Трикси. Хитрый кот роняет мяч прямо в лужу с водой и грязью, обрызгав щенка. Артур решает проучить кота и подбрасывает ему водяной шарик! Когда хозяйка зовёт грязных собак купаться (<i>bath time!</i>), Раскал совсем не рад.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SECTION: GIFTS -->
+  <div id="sec-gifts" class="section">
+    <div class="cheat-card">
+      <h3>🎁 Сундук с сокровищами Артура и Раскала!</h3>
+      <p>Каждая пройденная игра приносит <b>+30 ⭐</b>! Собери все 300 звёзд и открой 5 призов из мира комикса!</p>
+      <div class="chest-grid" id="giftsGrid"></div>
+    </div>
+  </div>
+
+  <!-- SECTION: CERTIFICATE -->
+  <div id="sec-certificate" class="section">
+    <div class="cert-wrapper">
+      <div style="font-size:3rem;">🐶🐱🏆⚽🛁</div>
+      <h2 class="cert-title">Certificate of Achievement</h2>
+      <p style="font-size:1.1rem; color:#9a3412;">Настоящим сертификатом награждается</p>
+      <input type="text" class="cert-input" id="studentName" placeholder="Впиши своё имя и фамилию...">
+      <p style="font-size:1.05rem; line-height:1.6;">
+        за блестящий разбор комикса и прохождение 10 интерактивных игр по теме<br>
+        <b>«Spotlight 3: Arthur + Rascal (Episode 2, p. 58)»</b>!
+      </p>
+      <div style="font-size:1.3rem; font-weight:bold; color:#c2410c; margin:16px 0;">
+        Собрано звёзд: <span id="certStars">0</span> / 300 ⭐ | Пройдено игр: <span id="certGames">0</span> / 10
+      </div>
+      <p style="font-size:0.9rem; color:#ea580c;">Дата выдачи: <span id="certDate"></span></p>
+      <button class="btn-action no-print" onclick="window.print()">🖨️ Распечатать / Сохранить в PDF</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// --- AUDIO & PLAYFUL CARTOON MELODY ---
+let completedGames = new Set();
+let musicPlaying = false;
+let audioCtx = null;
+let musicInterval = null;
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playTone(freq, duration = 0.2, type = 'sine', vol = 0.07) {
+  try {
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playSuccess() {
+  playTone(523.25, 0.11, 'triangle', 0.09);
+  setTimeout(() => playTone(659.25, 0.11, 'triangle', 0.09), 100);
+  setTimeout(() => playTone(783.99, 0.22, 'triangle', 0.09), 200);
+}
+
+function playError() {
+  playTone(200, 0.24, 'sawtooth', 0.05);
+}
+
+function toggleMusic() {
+  const btn = document.getElementById('musicBtn');
+  if (musicPlaying) {
+    clearInterval(musicInterval);
+    musicPlaying = false;
+    btn.textContent = '🎵 Музыка: ВЫКЛ';
+  } else {
+    initAudio();
+    const melody = [
+      523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+      698.46, 880.00, 987.77, 880.00, 783.99, 659.25, 587.33, 523.25
+    ];
+    let idx = 0;
+    musicPlaying = true;
+    btn.textContent = '🎶 Музыка: ВКЛ';
+    musicInterval = setInterval(() => {
+      playTone(melody[idx % melody.length], 0.3, 'triangle', 0.038);
+      idx++;
+    }, 360);
+  }
+}
+
+function speak(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-GB';
+    utter.rate = 0.92;
+    window.speechSynthesis.speak(utter);
+  }
+}
+
+// --- COMIC PANELS DATA ---
+const comicPanelsData = [
+  {
+    num: 1, title: "Кадр 1: Игра с мячом",
+    lines: [
+      { speaker: "🐶 Arthur", en: "Catch the ball, Rascal!", ru: "Лови мяч, Раскал!" },
+      { speaker: "🐕 Rascal", en: "Oh, oh!!", ru: "Ой-ой!!" }
+    ]
+  },
+  {
+    num: 2, title: "Кадр 2: Мяч улетел за забор",
+    lines: [
+      { speaker: "🐱 Tricksy", en: "Whose ball is this? Aha!", ru: "Чей это мяч? Ага!" }
+    ]
+  },
+  {
+    num: 3, title: "Кадр 3: Плюх в лужу!",
+    lines: [
+      { speaker: "🐱 Tricksy", en: "Here's your ball, boys!", ru: "Вот ваш мяч, мальчики!" },
+      { speaker: "🐕 Rascal", en: "Oh, no!", ru: "О, нет!" }
+    ]
+  },
+  {
+    num: 4, title: "Кадр 4: Ответная хитрость Артура",
+    lines: [
+      { speaker: "🐶 Arthur", en: "Play with this ball, Tricksy!", ru: "Поиграй с этим мячом, Трикси!" }
+    ]
+  },
+  {
+    num: 5, title: "Кадр 5: Водяной сюрприз для кота",
+    lines: [
+      { speaker: "🐱 Tricksy", en: "Help!", ru: "Помогите!" },
+      { speaker: "🐶 Arthur & Rascal", en: "Hee, hee!", ru: "Хи-хи!" }
+    ]
+  },
+  {
+    num: 6, title: "Кадр 6: Время купаться!",
+    lines: [
+      { speaker: "👩 Mum", en: "Come on, boys, bath time!", ru: "Пойдёмте, мальчики, время купаться!" },
+      { speaker: "🐕 Rascal", en: "Oh, oh!!", ru: "Ой-ой!!" }
+    ]
+  }
+];
+
+function renderComicPanels() {
+  const grid = document.getElementById('comicPanels');
+  grid.innerHTML = '';
+  comicPanelsData.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'panel-card';
+    let bubblesHtml = '';
+    p.lines.forEach(l => {
+      bubblesHtml += `
+        <div class="speech-bubble">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="speaker-tag">${l.speaker}</span>
+            <button class="speak-btn" onclick="speak('${l.en.replace(/'/g, "\'")}')">🔊</button>
+          </div>
+          <div class="en-line">${l.en}</div>
+          <div class="ru-line">${l.ru}</div>
+        </div>
+      `;
+    });
+    card.innerHTML = `
+      <div>
+        <div class="panel-header">
+          <div class="panel-num">${p.num}</div>
+          <div style="font-weight:bold; color:#1e293b;">${p.title}</div>
+        </div>
+        ${bubblesHtml}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function playFullComic() {
+  const fullText = comicPanelsData.map(p => p.lines.map(l => l.en).join(' ')).join(' ... ');
+  speak(fullText);
+}
+
+function updateMaker() {
+  document.getElementById('previewBubble').textContent = document.getElementById('makerText').value || '...';
+  document.getElementById('previewChar').textContent = document.getElementById('makerChar').value;
+  document.getElementById('previewScene').textContent = document.getElementById('makerScene').value;
+}
+
+// --- 10 GAMES DATA ---
+const gamesData = [
+  {
+    id: 1, title: "Кто это сказал?", desc: "Определи, какому герою принадлежит реплика из комикса", type: "quiz",
+    questions: [
+      { q: "«Catch the ball, Rascal!»", opts: ["🐶 Arthur", "🐱 Tricksy", "👩 Mum"], ans: "🐶 Arthur" },
+      { q: "«Whose ball is this? Aha!»", opts: ["🐕 Rascal", "🐱 Tricksy", "🐶 Arthur"], ans: "🐱 Tricksy" },
+      { q: "«Play with this ball, Tricksy!»", opts: ["🐶 Arthur", "🐕 Rascal", "👩 Mum"], ans: "🐶 Arthur" },
+      { q: "«Come on, boys, bath time!»", opts: ["🐱 Tricksy", "👩 Mum", "🐶 Arthur"], ans: "👩 Mum" }
+    ]
+  },
+  {
+    id: 2, title: "Переводчик реплик (EN -> RU)", desc: "Выбери правильный перевод английских фраз из комикса", type: "quiz",
+    questions: [
+      { q: "Catch the ball!", opts: ["Лови мяч!", "Бросай палку!", "Пора спать!"], ans: "Лови мяч!" },
+      { q: "Whose ball is this?", opts: ["Где мой мяч?", "Чей это мяч?", "Какой красивый мяч!"], ans: "Чей это мяч?" },
+      { q: "Here's your ball, boys!", opts: ["Вот ваш мяч, мальчики!", "Поиграйте со мной!", "Это мой мяч!"], ans: "Вот ваш мяч, мальчики!" },
+      { q: "Come on, boys, bath time!", opts: ["Пойдёмте, мальчики, время гулять!", "Пойдёмте, мальчики, время купаться!", "Пойдёмте, мальчики, время обедать!"], ans: "Пойдёмте, мальчики, время купаться!" }
+    ]
+  },
+  {
+    id: 3, title: "Обратный перевод (RU -> EN)", desc: "Вспомни, как эти фразы звучат по-английски", type: "quiz",
+    questions: [
+      { q: "Помогите! / На помощь!", opts: ["Help!", "Aha!", "Oh, no!"], ans: "Help!" },
+      { q: "Поиграй с этим мячом, Трикси!", opts: ["Catch the ball, Tricksy!", "Play with this ball, Tricksy!", "Whose ball is this?"], ans: "Play with this ball, Tricksy!" },
+      { q: "Время купаться!", opts: ["bath time!", "teatime!", "play time!"], ans: "bath time!" },
+      { q: "Ой-ой!!", opts: ["Hee, hee!", "Oh, oh!!", "Aha!"], ans: "Oh, oh!!" }
+    ]
+  },
+  {
+    id: 4, title: "Собери реплику: Кадры 1–2", desc: "Расставь слова в правильном порядке", type: "scramble",
+    sentences: [
+      ["Catch", "the", "ball,", "Rascal!"],
+      ["Whose", "ball", "is", "this?"]
+    ]
+  },
+  {
+    id: 5, title: "Собери реплику: Кадры 3–4", desc: "Построй предложения кота Трикси и пса Артура", type: "scramble",
+    sentences: [
+      ["Here's", "your", "ball,", "boys!"],
+      ["Play", "with", "this", "ball,", "Tricksy!"]
+    ]
+  },
+  {
+    id: 6, title: "Собери реплику: Кадр 6", desc: "Составь финальную фразу из комикса", type: "scramble",
+    sentences: [
+      ["Come", "on,", "boys,", "bath", "time!"]
+    ]
+  },
+  {
+    id: 7, title: "Вставь пропущенное слово", desc: "Заполни пропуски в диалогах комикса", type: "quiz",
+    questions: [
+      { q: "___ the ball, Rascal!", opts: ["Catch", "Help", "Come"], ans: "Catch" },
+      { q: "___ ball is this?", opts: ["Whose", "Who", "What"], ans: "Whose" },
+      { q: "Play ___ this ball, Tricksy!", opts: ["with", "on", "in"], ans: "with" },
+      { q: "Come on, boys, ___ time!", opts: ["bath", "ball", "cat"], ans: "bath" }
+    ]
+  },
+  {
+    id: 8, title: "Что произошло в кадре?", desc: "Проверь, как хорошо ты запомнил сюжет эпизода 2", type: "quiz",
+    questions: [
+      { q: "В каком кадре кот Трикси бросает мяч в лужу?", opts: ["В кадре 3", "В кадре 1", "В кадре 6"], ans: "В кадре 3" },
+      { q: "Что вместо обычного мяча Артур подбрасывает коту в кадре 4?", opts: ["Водяной шарик (бомбочку)", "Яблоко", "Тапочек"], ans: "Водяной шарик (бомбочку)" },
+      { q: "Почему Раскал говорит «Oh, oh!!» в 6-м кадре?", opts: ["Потому что пора принимать ванну", "Потому что он голоден", "Потому что потерял мяч"], ans: "Потому что пора принимать ванну" }
+    ]
+  },
+  {
+    id: 9, title: "Аудирование по комиксу", desc: "Нажми 🔊, послушай реплику и выбери правильный вариант", type: "listening",
+    words: [
+      { word: "Catch the ball, Rascal!", opts: ["Catch the ball, Rascal!", "Whose ball is this?", "Help!"] },
+      { word: "Whose ball is this?", opts: ["Here's your ball, boys!", "Whose ball is this?", "Come on, boys, bath time!"] },
+      { word: "Come on, boys, bath time!", opts: ["Play with this ball, Tricksy!", "Catch the ball, Rascal!", "Come on, boys, bath time!"] }
+    ]
+  },
+  {
+    id: 10, title: "Финальный супер-квиз по комиксу!", desc: "Итоговая проверка всех слов и событий Episode 2", type: "quiz",
+    questions: [
+      { q: "Как зовут маленького щенка?", opts: ["Rascal", "Arthur", "Tricksy"], ans: "Rascal" },
+      { q: "Как зовут хитрого кота?", opts: ["Tricksy", "Rascal", "Stepashka"], ans: "Tricksy" },
+      { q: "Как переводится слово «Whose»?", opts: ["Чей?", "Где?", "Когда?"], ans: "Чей?" },
+      { q: "Как переводится фраза «Play with this ball»?", opts: ["Поиграй с этим мячом", "Поймай этот мяч", "Отдай этот мяч"], ans: "Поиграй с этим мячом" }
+    ]
+  }
+];
+
+const giftsData = [
+  { stars: 60, emoji: "⚽", title: "Прыгучий мячик Раскала", msg: "Ура! Первый приз — любимый мячик для весёлых игр в саду!" },
+  { stars: 120, emoji: "💦", title: "Водяной шарик Артура", msg: "Отлично! Тот самый водяной сюрприз для хитрого кота Трикси!" },
+  { stars: 180, emoji: "🦴", title: "Сахарная косточка", msg: "Супер! Вкусная награда для самых умных друзей Артура и Раскала!" },
+  { stars: 240, emoji: "🛁", title: "Волшебная пена для ванны", msg: "Браво! Теперь даже bath time станет весёлым приключением!" },
+  { stars: 300, emoji: "🏆", title: "Золотой Кубок Знатока Комиксов", msg: "ПОБЕДА! Все 300 звёзд собраны! Обязательно распечатай свой сертификат!" }
+];
+
+// --- UI RENDERING ---
+function renderMenu() {
+  const grid = document.getElementById('gamesGrid');
+  grid.innerHTML = '';
+  gamesData.forEach(g => {
+    const isDone = completedGames.has(g.id);
+    const card = document.createElement('div');
+    card.className = 'game-card' + (isDone ? ' completed' : '');
+    card.onclick = () => openGame(g.id);
+    card.innerHTML = `
+      <div>
+        <div class="game-num">Игра #${g.id} ${isDone ? '✅' : ''}</div>
+        <div class="game-title">${g.title}</div>
+        <div class="game-desc">${g.desc}</div>
+      </div>
+      <div class="game-stars">${isDone ? 'Выполнено! +30 ⭐' : 'Награда: +30 ⭐'}</div>
+    `;
+    grid.appendChild(card);
+  });
+  updateStats();
+}
+
+function updateStats() {
+  const stars = completedGames.size * 30;
+  document.getElementById('starCount').textContent = stars;
+  document.getElementById('completedCount').textContent = completedGames.size;
+  document.getElementById('certStars').textContent = stars;
+  document.getElementById('certGames').textContent = completedGames.size;
+  renderGifts(stars);
+}
+
+function renderGifts(stars) {
+  const grid = document.getElementById('giftsGrid');
+  grid.innerHTML = '';
+  giftsData.forEach(gift => {
+    const unlocked = stars >= gift.stars;
+    const box = document.createElement('div');
+    box.className = 'gift-box' + (unlocked ? ' unlocked' : '');
+    box.innerHTML = `
+      <div class="gift-emoji">${unlocked ? gift.emoji : '🔒'}</div>
+      <div style="font-weight:bold; margin-bottom:6px;">${unlocked ? gift.title : 'Закрытый сундук'}</div>
+      <div style="font-size:0.85rem; color:#64748b;">Нужно: ${gift.stars} ⭐</div>
+      ${unlocked ? `<button class="btn-action" style="padding:6px 12px; font-size:0.85rem;" onclick="alert('${gift.msg}')">Открыть!</button>` : ''}
+    `;
+    grid.appendChild(box);
+  });
+}
+
+function switchTab(tabName, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + tabName).classList.add('active');
+  btn.classList.add('active');
+  if (tabName === 'games') closeGame();
+}
+
+function closeGame() {
+  document.getElementById('gameStage').style.display = 'none';
+  document.getElementById('gamesMenu').style.display = 'block';
+  renderMenu();
+}
+
+function openGame(id) {
+  const game = gamesData.find(g => g.id === id);
+  document.getElementById('gamesMenu').style.display = 'none';
+  document.getElementById('gameStage').style.display = 'block';
+  document.getElementById('stageTitle').textContent = `Игра #${game.id}: ${game.title}`;
+  const container = document.getElementById('stageContent');
+  container.innerHTML = '';
+
+  let solvedCount = 0;
+  const totalItems = game.type === 'quiz' ? game.questions.length : (game.type === 'scramble' ? game.sentences.length : game.words.length);
+
+  function markItemSolved() {
+    solvedCount++;
+    playSuccess();
+    if (solvedCount >= totalItems) {
+      completedGames.add(game.id);
+      updateStats();
+      const banner = document.createElement('div');
+      banner.style.cssText = 'background:#d1fae5; border:2px solid #10b981; color:#065f46; padding:16px; border-radius:14px; text-align:center; font-weight:bold; font-size:1.1rem; margin-top:16px;';
+      banner.innerHTML = `🎉 Ура! Игра пройдена! Ты получаешь +30 ⭐! <br><button class="btn-action" onclick="closeGame()">К следующим играм ➡</button>`;
+      container.appendChild(banner);
+    }
+  }
+
+  if (game.type === 'quiz') {
+    game.questions.forEach((item) => {
+      const box = document.createElement('div');
+      box.className = 'q-box';
+      box.innerHTML = `<div class="q-text">${item.q}</div>`;
+      const row = document.createElement('div');
+      row.className = 'options-row';
+      let answered = false;
+      item.opts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (answered) return;
+          if (opt === item.ans) {
+            answered = true;
+            btn.classList.add('correct');
+            speak(opt.replace(/[🐶🐱🐕👩]/g, ''));
+            markItemSolved();
+          } else {
+            btn.classList.add('wrong');
+            playError();
+          }
+        };
+        row.appendChild(btn);
+      });
+      box.appendChild(row);
+      container.appendChild(box);
+    });
+  } else if (game.type === 'scramble') {
+    game.sentences.forEach((wordsArr, sIdx) => {
+      const box = document.createElement('div');
+      box.className = 'q-box';
+      box.innerHTML = `<div class="q-text">Реплика #${sIdx + 1}: Нажимай на слова по порядку</div>`;
+      const slot = document.createElement('div');
+      slot.className = 'sentence-slot';
+      const bank = document.createElement('div');
+      bank.className = 'word-bank';
+
+      let currentWords = [];
+      let solved = false;
+      const shuffled = [...wordsArr].sort(() => Math.random() - 0.5);
+
+      shuffled.forEach(w => {
+        const chip = document.createElement('span');
+        chip.className = 'word-chip';
+        chip.textContent = w;
+        chip.onclick = () => {
+          if (solved || chip.classList.contains('used')) return;
+          chip.classList.add('used');
+          currentWords.push(w);
+          const placed = document.createElement('span');
+          placed.className = 'word-chip';
+          placed.textContent = w;
+          placed.onclick = () => {
+            if (solved) return;
+            slot.removeChild(placed);
+            chip.classList.remove('used');
+            currentWords.splice(currentWords.indexOf(w), 1);
+          };
+          slot.appendChild(placed);
+
+          if (currentWords.length === wordsArr.length) {
+            if (currentWords.join(' ') === wordsArr.join(' ')) {
+              solved = true;
+              slot.style.borderColor = '#10b981';
+              slot.style.background = '#ecfdf5';
+              speak(wordsArr.join(' '));
+              markItemSolved();
+            } else {
+              playError();
+              slot.style.borderColor = '#ef4444';
+              setTimeout(() => {
+                slot.innerHTML = '';
+                slot.style.borderColor = '#f97316';
+                currentWords = [];
+                bank.querySelectorAll('.word-chip').forEach(c => c.classList.remove('used'));
+              }, 700);
+            }
+          }
+        };
+        bank.appendChild(chip);
+      });
+
+      box.appendChild(slot);
+      box.appendChild(bank);
+      container.appendChild(box);
+    });
+  } else if (game.type === 'listening') {
+    game.words.forEach((item, idx) => {
+      const box = document.createElement('div');
+      box.className = 'q-box';
+      box.innerHTML = `<div class="q-text">Задание #${idx + 1}: <button class="speak-btn" onclick="speak('${item.word.replace(/'/g, "\'")}')">🔊 Прослушать реплику</button></div>`;
+      const row = document.createElement('div');
+      row.className = 'options-row';
+      let answered = false;
+      item.opts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (answered) return;
+          if (opt === item.word) {
+            answered = true;
+            btn.classList.add('correct');
+            markItemSolved();
+          } else {
+            btn.classList.add('wrong');
+            playError();
+          }
+        };
+        row.appendChild(btn);
+      });
+      box.appendChild(row);
+      container.appendChild(box);
+    });
+  }
+}
+
+document.getElementById('certDate').textContent = new Date().toLocaleDateString('ru-RU');
+renderComicPanels();
+renderMenu();
+</script>
+</body>
+</html>
